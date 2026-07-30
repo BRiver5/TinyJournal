@@ -8,9 +8,9 @@ import { Card } from "../src/components/Card";
 import { EmptyState } from "../src/components/EmptyState";
 import { TabBar } from "../src/components/TabBar";
 import { EntryModal } from "../src/components/EntryModal";
-import { deleteEntry, listEntries, upsertEntry, type Entry } from "../src/data/entries";
+import { deleteEntry, listEntries, updateEntry, type Entry } from "../src/data/entries";
 import { moodOf, type MoodKey } from "../src/data/moods";
-import { formatFull, formatMonthGroup } from "../src/lib/dates";
+import { formatFull, formatMonthGroup, formatTime } from "../src/lib/dates";
 
 type Section = { title: string; data: Entry[] };
 
@@ -73,7 +73,9 @@ export default function HistoryScreen() {
             <Pressable onPress={() => setSelected(item)}>
               <Card style={{ marginBottom: theme.spacing.sm }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Text style={{ color: theme.colors.ink, ...theme.typography.label }}>{formatFull(item.date)}</Text>
+                  <Text style={{ color: theme.colors.ink, ...theme.typography.label }}>
+                    {formatFull(item.date)} · {formatTime(item.created_at)}
+                  </Text>
                   {mood ? (
                     <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: mood.color }} />
                   ) : null}
@@ -93,17 +95,11 @@ export default function HistoryScreen() {
       {selected ? (
         <EntryModal
           visible={!!selected}
-          dateLabel={formatFull(selected.date)}
+          dateLabel={`${formatFull(selected.date)} · ${formatTime(selected.created_at)}`}
           initial={selected}
           onClose={() => setSelected(null)}
           onSave={async (lines, mood: MoodKey | null) => {
-            await upsertEntry({
-              date: selected.date,
-              line1: lines[0],
-              line2: lines[1],
-              line3: lines[2],
-              mood,
-            });
+            await updateEntry(selected.id, { line1: lines[0], line2: lines[1], line3: lines[2], mood });
             setSelected(null);
             load();
           }}

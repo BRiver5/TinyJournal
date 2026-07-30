@@ -30,6 +30,12 @@ export function formatFull(iso: string): string {
   return parseIsoLocal(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 }
 
+// Принимает полный ISO datetime (created_at), не date-only — таймзона тут не
+// нужна отдельно вычислять, new Date() парсит его штатно.
+export function formatTime(isoDateTime: string): string {
+  return new Date(isoDateTime).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
 export function formatWeekday(iso: string): string {
   return parseIsoLocal(iso).toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2);
 }

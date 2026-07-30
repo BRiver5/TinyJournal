@@ -69,8 +69,12 @@ ink          #2B2420
 
 | Таблица | Поля |
 |---|---|
-| `entries` | `id TEXT PK`, `date TEXT UNIQUE` (YYYY-MM-DD), `line1 TEXT`, `line2 TEXT`, `line3 TEXT`, `mood TEXT NULL` (great/good/okay/low/rough), `created_at TEXT`, `updated_at TEXT` |
+| `entries` | `id TEXT PK`, `date TEXT` (YYYY-MM-DD, несколько записей на дату разрешено), `line1 TEXT`, `line2 TEXT`, `line3 TEXT`, `mood TEXT NULL` (great/good/okay/low/rough), `created_at TEXT`, `updated_at TEXT` |
 | `settings` | `key TEXT PK`, `value TEXT` — тема (light/dark/system), напоминание (вкл/выкл, час, минута) |
+
+За один день можно написать несколько записей (например, утро/вечер) — на
+экране Today они показываются списком по времени, "Add another entry"
+открывает `EntryModal` без предзаполнения ещё раз для той же даты.
 
 Правило: никаких сгенерированных/демо-записей в статистике или списках.
 Пустое состояние показывает `EmptyState`, а не заглушку.

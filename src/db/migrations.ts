@@ -20,6 +20,25 @@ const migrations: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  -- Миграция 2: несколько записей за один день — снимаем UNIQUE(date).
+  -- SQLite не умеет ALTER TABLE DROP CONSTRAINT, поэтому пересоздаём таблицу.
+  CREATE TABLE entries_new (
+    id TEXT PRIMARY KEY NOT NULL,
+    date TEXT NOT NULL,
+    line1 TEXT NOT NULL,
+    line2 TEXT NOT NULL DEFAULT '',
+    line3 TEXT NOT NULL DEFAULT '',
+    mood TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  INSERT INTO entries_new (id, date, line1, line2, line3, mood, created_at, updated_at)
+    SELECT id, date, line1, line2, line3, mood, created_at, updated_at FROM entries;
+  DROP TABLE entries;
+  ALTER TABLE entries_new RENAME TO entries;
+  CREATE INDEX IF NOT EXISTS idx_entries_date ON entries(date);
+  `,
 ];
 
 export async function runMigrations(db: SQLiteDatabase): Promise<void> {
